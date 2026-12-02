@@ -6,8 +6,9 @@ import { currentMonth, today } from "../lib/format";
 import { complaints, flats, houses, members, payments, priceHistory, rooms, ruleAcceptances, rules, tenancies, tenantAccounts } from "./mockData";
 import type {
   BillType, Complaint, ComplaintInput, ComplaintStatus, ComplaintView, Flat, FlatOption, FlatSummary, House, HouseSummary,
-  Member, MemberInput, MyRoom, NewRoomInput, OwnerNotification, Payment, PriceChange, RentReminder, Room, RoomAssignment,
-  RoomOverview, RoomPaymentRow, Session, Tenancy, TenantAccount, TenantListItem, TenantProfileInput,
+  Member, MemberInput, MyRoom, MyRulebook, NewRoomInput, OwnerNotification, Payment, PriceChange, RentReminder, Room,
+  RoomAssignment, RoomOverview, RoomPaymentRow, Rule, RuleAcceptanceRow, RuleInput, RuleStatus, Session, Tenancy,
+  TenantAccount, TenantListItem, TenantProfileInput,
 } from "./types";
 
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -153,7 +154,7 @@ const complaintView = (c: Complaint): ComplaintView => {
   };
 };
 // The day rent is due in the house this room belongs to.
-const dueDayOf = (room?: Room) => houses.find((h) => h.id === (room ? houseIdOf(room) : undefined))?.rentDueDay ?? DEFAULT_RENT_DUE_DAY;
+const dueDayOf = (room?: Room) => houses.find((h) => h.id === (room ? houseIdOf(room) : undefined))?.rentDueDay ?? RENT_DUE_DAY;
 
 // Rules that apply to a house: rules for every house first, then rules for this house only.
 const rulesFor = (houseId: string) => {
@@ -250,7 +251,7 @@ export const api = {
     if (houses.some((h) => h.name.toLowerCase() === cleanName.toLowerCase())) {
       throw new Error(`You already have a house named "${cleanName}".`);
     }
-    const house: House = { id: newId("h"), name: cleanName, address: cleanAddress, rentDueDay: DEFAULT_RENT_DUE_DAY, rentDueDayUpdatedAt: new Date().toISOString() };    houses.push(house);
+    const house: House = { id: newId("h"), name: cleanName, address: cleanAddress, rentDueDay: RENT_DUE_DAY, rentDueDayUpdatedAt: new Date().toISOString() };    houses.push(house);
     return { ...house };
   },
 
@@ -739,7 +740,6 @@ export const api = {
     const thisMonth = currentMonth();
     for (const y of tenancies.filter((t) => t.endDate === null)) {
       ensureRentRows(y.id);
-      const dueDay = dueDayOf(rooms.find((r) => r.id === y.roomId));
       let unpaid = 0;
       let months = 0;
       for (const p of payments) {

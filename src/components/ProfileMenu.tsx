@@ -61,7 +61,7 @@ export default function ProfileMenu({ name, subtitle, locked = false, links = TE
       <button
         ref={buttonRef}
         onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}t
+        aria-expanded={open}
         aria-controls="profile-menu"
         aria-label={`Account menu for ${name}`}
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-teal-700"
