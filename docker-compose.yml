@@ -1,8 +1,10 @@
-services:
 
+services:
   app:
-    build: Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: test-app
     restart: unless-stopped
     ports:
-     - 8181:80
+      - "8181:80"
