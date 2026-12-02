@@ -1,0 +1,8 @@
+services:
+
+  app:
+    build: Dockerfile
+    container_name: test-app
+    restart: unless-stopped
+    ports:
+     - 8181:80
